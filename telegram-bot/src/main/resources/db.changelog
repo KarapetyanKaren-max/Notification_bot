@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml.ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml.ns/dbchangelog http://www.liquibase.org/xml.ns/dbchangelog/dbchangelog-4.3.xsd">
+
+    <!-- Changeset для создания таблицы notification_task -->
+    <changeSet id="1" author="skypro_user">
+        <comment>Создание таблицы notification_task</comment>
+
+        <createTable tableName="notification_task">
+            <column name="id" type="BIGINT AUTO_INCREMENT PRIMARY KEY"></column>
+            <column name="chat_id" type="BIGINT NOT NULL"></column>
+            <column name="message_text" type="VARCHAR(255) NOT NULL"></column>
+            <column name="scheduled_time" type="TIMESTAMP NOT NULL"></column>
+        </createTable>
+    </changeSet>
+
+</databaseChangeLog>

@@ -11,6 +11,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import pro.sky.telegrambot.entity.NotificationTask;
 import pro.sky.telegrambot.repository.NotificationTaskRepository;
+import pro.sky.telegrambot.utils.ConstantsUtil;
 
 import javax.annotation.PostConstruct;
 import java.time.LocalDateTime;
@@ -58,7 +59,7 @@ public class TelegramBotUpdatesListener implements UpdatesListener {
                         matcher.group(3));
                 sendConfirmation(message.chat().id());
             } catch (Exception e) {
-                logger.error("Error saving reminder: {}", e.getMessage(), e);
+                logger.error(ConstantsUtil.SAVE_ERROR_MESSAGE, e.getMessage(), e);
                 sendErrorMessage(message.chat().id());
             }
         } else {
@@ -68,7 +69,7 @@ public class TelegramBotUpdatesListener implements UpdatesListener {
     }
 
     private void saveToDatabase(long chatId, String dateTimeStr, String reminderMessage) throws Exception {
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm");
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern(ConstantsUtil.DATE_TIME_FORMAT);
         LocalDateTime scheduledTime = LocalDateTime.parse(dateTimeStr.trim(), formatter);
 
         NotificationTask task = NotificationTask.builder()
@@ -80,20 +81,18 @@ public class TelegramBotUpdatesListener implements UpdatesListener {
         repository.save(task);
     }
 
-
     private Matcher parseReminder(String input) {
-        Pattern pattern = Pattern.compile("(\\d{2}\\.\\d{2}\\.\\d{4}\\s\\d{2}:\\d{2})(\\s+)(.*)");
+        Pattern pattern = Pattern.compile(ConstantsUtil.REMINDER_PATTERN);
         return pattern.matcher(input);
     }
 
-
     private void sendConfirmation(long chatId) {
-        SendMessage message = new SendMessage(chatId, "Напоминание сохранено!");
+        SendMessage message = new SendMessage(chatId, ConstantsUtil.SUCCESS_MESSAGE);
         telegramBot.execute(message);
     }
 
     private void sendErrorMessage(long chatId) {
-        SendMessage message = new SendMessage(chatId, "Формат неправильный. Используйте: 'ДД.ММ.ГГГГ ЧЧ:ММ текст'");
+        SendMessage message = new SendMessage(chatId, ConstantsUtil.ERROR_MESSAGE);
         telegramBot.execute(message);
     }
 }
